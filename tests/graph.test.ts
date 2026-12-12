@@ -87,8 +87,13 @@ test("annual registered teammates include loans and reserves", () => {
     assert.equal(b.recentTeamId, teamId);
     assert.equal(shortestDistance(snapshot, a.id, b.id), 1);
     const proofs = snapshot.evidence[[a.id, b.id].sort().join("|")];
-    assert.ok(proofs?.some((p) => p.seasonId === "KPL2026S3" && p.teamId === teamId && p.sourceUrls?.length));
+    assert.ok(proofs?.some((p) => p.seasonId === "KPL2026S3" && p.teamId === teamId &&
+      p.provider === "KPL official registered roster" && p.sourceUrls?.length));
   }
-  const registered = Object.values(snapshot.evidence).flat().filter((p) => p.seasonId === "KPL2026S3");
+  const annual = Object.values(snapshot.evidence).flat().filter((p) => p.seasonId === "KPL2026S3");
+  const registered = annual.filter(p => p.provider === "KPL official registered roster");
+  const played = annual.filter(p => p.provider === "Tencent official battle lineups");
   assert.equal(registered.length, 252);
+  assert.equal(played.length, 178);
+  assert.equal(played.reduce((total, proof) => total + (proof.gamesTogether ?? 0), 0), 244 * 20);
 });

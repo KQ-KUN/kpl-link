@@ -2,6 +2,8 @@
 
 2026 年总使用 KPL 官方于 2026-09-21 公布的完整 12 队、84 人注册名单，canonical 输入为 `data/curated/official_rosters_2026_annual.json`。同队注册的七人（含替补、租借）产生 21 对关系，12 队合计 252 条本届证据；报名关系与实际出场关系分开保存，`provider` 为 `KPL official registered roster`，来源保留官方公告与原图。已知选手仍使用 canonical ID；小团、月月使用官方 `openid`，未公开统计身份的月秋使用明确隔离的注册身份，不因昵称相同归入别人。注册事实不生成比赛战绩或评分。
 
+本届 244 个完赛小局产生 178 条实际同队出场证据，来源为腾讯逐局阵容，覆盖 74 名选手。`gamesTogether` 记录同局次数，两队每局各产生 10 对搭档。游戏分别标注同场次数和同队报名。
+
 KPL Link 不维护独立人物事实库。构建脚本读取仓库现有的 `data/processed/players.json`（稳定选手 ID）、`player_attribution.json`（逐赛季实战归属）、`seasons.json`、`franchises.json` 和 `player_icon_cache.json`，从 KPL Guessing 快照复用别名、位置、活跃度与热度分层，并接入 `data/curated/wanplus_K*.json` 的早期逐局阵容及 `wanplus_identity_map.json` 的已审查身份映射。
 
 2019 年及以后的关系，仅在两名选手的实战归属记录拥有完全相同的 `season_id` 和 `franchise_id` 时生成。仅仅先后效力于同一俱乐部不会产生边。每条边保存全部共同效力赛季证据，前端不在运行时从队名推断关系。`players.json` 的 `teams` 字段可能把后来的俱乐部归属带回早期赛季，因此不用于建边。
@@ -20,4 +22,4 @@ dataVersion 使用 `source:<完整SHA>`，旧日期只保留为 sourceAudit.lega
 
 运行快照为 players.json、link_graph.json（adjacency/stats/sourceAudit/latestYear）和 link_evidence.json。三个文件保留相同 dataVersion，manifest.json 记录真实 sourceCommit、输入hash、最终输出hash/bytes、生成器脚本hash和覆盖范围；最终头像路径不变后才计算hash。浏览器启动仅载 manifest+players+runtime，校验SHA与版本后才开放入口；详细证据只在查看共同效力依据或答案时加载，singleflight共享成功/在途结果，失败清除请求允许重试，绝不丢当前路径。BFS与出题只读轻量图和构建期 latestYear，不在出题时遍历 evidence。
 
-latestYear 为每个ID证据中最大赛季年份，无可识别年份为 null；totalGames 是冻结源出场数，不能从图度数推导。当前748个稳定ID、4762边、9369条证据保持；18个无头像选手保留缺失，54条未映射归属仍排除，不自动补图或猜身份。历史 complete=false 继续保留。生成器检查ID/边对称/证据映射，测试独立对照冻结事实、latestYear与最终asset hash；真实浏览器验证按需加载失败重试和键盘焦点，不能用静态检查冒充浏览器或线上验收。
+latestYear 为每个 ID 的证据中最大赛季年份，无可识别年份为 null。totalGames 使用赛事出场资料。当前有 748 个稳定 ID、4,762 条边和 9,547 条证据，54 条未映射历史归属仍排除。历史证据保留 complete=false。生成器检查边对称与证据映射，测试覆盖 latestYear、年总同局次数和最终文件哈希。

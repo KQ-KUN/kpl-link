@@ -22,6 +22,7 @@ export interface LinkEvidence {
   seasonName: string;
   provider?: string;
   sourceUrls?: string[];
+  gamesTogether?: number;
 }
 
 export interface GraphStats {

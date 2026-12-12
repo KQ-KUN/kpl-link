@@ -1,5 +1,5 @@
 import { edgeKey } from "./graph.ts";
-import type { LinkGraphData, LinkPlayer } from "./types.ts";
+import type { LinkEvidence, LinkGraphData, LinkPlayer } from "./types.ts";
 
 export function escapeHtml(value: string): string {
   return value.replace(/[&<>"]/g, (character) => ({
@@ -33,6 +33,13 @@ export function installAvatarFallbacks(root: ParentNode): void {
   });
 }
 
+function evidenceLabel(proof: LinkEvidence): string {
+  const event = `${escapeHtml(proof.teamName)} · ${escapeHtml(proof.seasonName)}`;
+  if (proof.gamesTogether) return `${event} · 同场 ${proof.gamesTogether} 局`;
+  if (proof.provider === "KPL official registered roster") return `${event} · 同队报名`;
+  return event;
+}
+
 export function evidenceMarkup(
   path: readonly string[],
   graph: LinkGraphData,
@@ -53,11 +60,11 @@ export function evidenceMarkup(
     const primary = proofs[0];
     if (!primary) continue;
     const more = proofs.length > 1
-      ? `<details><summary>查看全部 ${proofs.length} 条共同效力记录</summary><ul>${proofs.map((proof) => `<li>${escapeHtml(proof.teamName)} · ${escapeHtml(proof.seasonName)}</li>`).join("")}</ul></details>`
+      ? `<details><summary>查看全部 ${proofs.length} 条共同效力记录</summary><ul>${proofs.map((proof) => `<li>${evidenceLabel(proof)}</li>`).join("")}</ul></details>`
       : "";
     cards.push(`<article class="evidence-card">
       <div class="evidence-players"><strong>${escapeHtml(left.name)}</strong><span aria-hidden="true">↔</span><strong>${escapeHtml(right.name)}</strong></div>
-      <p><span aria-hidden="true">✓</span> ${escapeHtml(primary.teamName)} · ${escapeHtml(primary.seasonName)}</p>
+      <p><span aria-hidden="true">✓</span> ${evidenceLabel(primary)}</p>
       ${more}
     </article>`);
   }
